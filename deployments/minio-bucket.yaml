@@ -1,0 +1,15 @@
+# minio-bucket.yaml
+apiVersion: batch/v1
+kind: Job
+metadata: { name: create-lotlock-bucket }
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: mc
+        image: minio/mc
+        env:
+        - { name: MC_HOST_lot, value: "http://root:Qwerty@321@minio:9000" }
+        command: ["sh","-c","mc mb lot/lotlockbucket || true"]
+

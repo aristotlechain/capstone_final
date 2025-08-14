@@ -1,0 +1,30 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: minio-seed
+spec:
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: mc
+          image: quay.io/minio/mc:latest
+          command: ["/bin/sh","-c"]
+          args:
+            - |
+              set -ex
+
+              # Loop until the alias can be set, which proves MinIO is ready
+              echo "Waiting for MinIO service to be ready..."
+              until mc alias set lotlock http://minio:9000 root Qwerty@321; do
+                echo "MinIO not ready yet, retrying in 2 seconds..."
+                sleep 2
+              done
+              
+              echo "MinIO is ready. Setting up bucket..."
+
+              # Create the bucket; the --ignore-existing flag prevents errors if it's already there
+              mc mb --ignore-existing lotlock/lotlockbucket
+              
+              echo "Seeding complete. Current buckets:"
+              mc ls lotlock

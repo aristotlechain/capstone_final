@@ -1,0 +1,36 @@
+# seed-roles.yaml
+apiVersion: batch/v1
+kind: Job
+metadata: { name: seed-mongo-roles }
+spec:
+  backoffLimit: 1
+  template:
+    spec:
+      restartPolicy: Never
+      initContainers:
+      - name: wait-for-mongo
+        image: busybox
+        command: ['sh','-c','until nc -z mongo 27017; do sleep 2; done']
+      containers:
+      - name: seeder
+        image: mongo:7
+        command:
+        - sh
+        - -c
+        - |
+          mongosh --host mongo <<'EOF'
+            use lotlock_db
+            db.roles.insertMany([
+              {name:"ROLE_FARMER"},
+              {name:"ROLE_PROCESSOR"},
+              {name:"ROLE_DISTRIBUTOR"},
+              {name:"ROLE_RETAILER"},
+              {name:"ROLE_ADMIN"},
+              {name:"ROLE_ONBOARDING"},
+              {name:"ROLE_CONSUMER"},
+              {name:"ROLE_GOVERNMENT"},
+              {name:"ROLE_CVO"},
+              {name:"ROLE_SUSTAINABILITY_AUDITOR"}
+            ])
+          EOF
+

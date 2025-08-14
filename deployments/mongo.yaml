@@ -1,0 +1,32 @@
+# mongo.yaml
+apiVersion: v1
+kind: Service
+metadata: { name: mongo }
+spec:
+  clusterIP: None            # headless for StatefulSet
+  selector: { app: mongo }
+  ports: [{ name: mongo, port: 27017 }]
+
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: mongo }
+spec:
+  serviceName: mongo
+  replicas: 1          # change to 3 for prod replica‑set
+  selector: { matchLabels: { app: mongo } }
+  template:
+    metadata: { labels: { app: mongo } }
+    spec:
+      containers:
+      - name: mongo
+        image: mongo:7
+        ports: [{ containerPort: 27017 }]
+        volumeMounts:
+        - { name: data, mountPath: /data/db }
+  volumeClaimTemplates:
+  - metadata: { name: data }
+    spec:
+      accessModes: [ReadWriteOnce]
+      resources: { requests: { storage: 5Gi } }
+

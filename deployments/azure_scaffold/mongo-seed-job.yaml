@@ -1,0 +1,78 @@
+#apiVersion: batch/v1
+#kind: Job
+#apiVersion: batch/v1
+#kind: Job
+#metadata:
+#  name: mongo-seed
+#spec:
+#  backoffLimit: 3
+#  template:
+#    spec:
+#      restartPolicy: OnFailure
+#      containers:
+#      - name: seed
+#        image: mongo:latest
+#        command:
+#        - bash
+#        - -c
+#        - |
+#          echo "Waiting for Mongo to be ready…"
+#          # Use mongosh for the health check for consistency
+#          until mongosh --host mongo --eval "db.adminCommand('ping')" &>/dev/null; do
+#            sleep 2
+#          done
+#          echo "Seeding roles…"
+#          # Use mongosh with --eval to run the script as a single command
+#          mongosh --host mongo --eval '
+#            db.getSiblingDB("lotlock_db").roles.insertMany([
+#              { name: "ROLE_FARMER" },
+#              { name: "ROLE_PROCESSOR" },
+#              { name: "ROLE_DISTRIBUTOR" },
+#              { name: "ROLE_RETAILER" },
+#              { name: "ROLE_ADMIN" },
+#              { name: "ROLE_ONBOARDING" },
+#              { name: "ROLE_CONSUMER" },
+#              { name: "ROLE_GOVERNMENT" },
+#              { name: "ROLE_CVO" },
+#              { name: "ROLE_SUSTAINABILITY_AUDITOR" }
+#            ])
+#          '
+
+
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: mongo-seed
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: seed
+          image: mongo:latest
+          command:
+            - bash
+            - -c
+            - |
+              echo "Waiting for Mongo to be ready…"
+              # Use mongosh for the health check for consistency
+              until mongosh --host mongo --eval "db.adminCommand('ping')" &>/dev/null; do
+                sleep 2
+              done
+              echo "Seeding roles…"
+              # Use mongosh with --eval to run the script as a single command
+              mongosh --host mongo --eval '
+                db.getSiblingDB("lotlock_db").roles.insertMany([
+                  { name: "ROLE_FARMER" },
+                  { name: "ROLE_PROCESSOR" },
+                  { name: "ROLE_DISTRIBUTOR" },
+                  { name: "ROLE_RETAILER" },
+                  { name: "ROLE_ADMIN" },
+                  { name: "ROLE_ONBOARDING" },
+                  { name: "ROLE_CONSUMER" },
+                  { name: "ROLE_GOVERNMENT" },
+                  { name: "ROLE_CVO" },
+                  { name: "ROLE_SUSTAINABILITY_AUDITOR" }
+                ])
+              '

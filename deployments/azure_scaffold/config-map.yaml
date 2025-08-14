@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backend-config
+data:
+  SPRING_DATA_MONGODB_HOST: mongo
+  SPRING_DATA_MONGODB_PORT: "27017"
+  SPRING_DATA_MONGODB_DATABASE: lotlock_db
+  SPRING_MINIO_URL: http://minio:9000
+  SPRING_MINIO_BUCKET: lotlockbucket
+  SERVER_PORT: "8085"
+  management.health.minio.enabled: "false"
+

@@ -1,0 +1,132 @@
+#apiVersion: apps/v1
+#kind: Deployment
+#metadata:
+#  name: backend
+#spec:
+#  replicas: 1
+#  selector:
+#    matchLabels:
+#      app: backend
+#  template:
+#    metadata:
+#      labels:
+#        app: backend
+#    spec:
+#      containers:
+#        - name: backend
+#          image: sudojarvis/lotlock-backend:latest
+#          imagePullPolicy: Always
+#          ports:
+#            - containerPort: 8085
+#          env:
+#            # Mongo
+#            - name: SPRING_DATA_MONGODB_HOST
+#              valueFrom: { configMapKeyRef: { name: backend-config, key: SPRING_DATA_MONGODB_HOST } }
+#            - name: SPRING_DATA_MONGODB_PORT
+#              valueFrom: { configMapKeyRef: { name: backend-config, key: SPRING_DATA_MONGODB_PORT } }
+#            - name: SPRING_DATA_MONGODB_DATABASE
+#              valueFrom: { configMapKeyRef: { name: backend-config, key: SPRING_DATA_MONGODB_DATABASE } }
+#
+#            # MinIO (matches spring.minio.*)
+#            - name: SPRING_MINIO_URL
+#              valueFrom: { configMapKeyRef: { name: backend-config, key: SPRING_MINIO_URL } }
+#            - name: SPRING_MINIO_BUCKET
+#              valueFrom: { configMapKeyRef: { name: backend-config, key: SPRING_MINIO_BUCKET } }
+#            - name: SPRING_MINIO_ACCESS_KEY
+#              valueFrom: { secretKeyRef: { name: backend-secrets, key: spring.minio.access-key } }
+#            - name: SPRING_MINIO_SECRET_KEY
+#              valueFrom: { secretKeyRef: { name: backend-secrets, key: spring.minio.secret-key } }
+#
+#            # When app needs a JWT secret, uncomment and map it in code.
+#            # - name: JWT_SECRET
+#            #   valueFrom: { secretKeyRef: { name: backend-secrets, key: jwt.secret } }
+#
+#            # Optional: ensure actuator is enabled if not already
+#            # - name: MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE
+#            #   value: "health,info"
+#
+#          # Probes hit the standard actuator health endpoint
+#          livenessProbe:
+#            httpGet: { path: /actuator/health, port: 8085 }
+#            initialDelaySeconds: 30
+#            periodSeconds: 10
+#            failureThreshold: 6
+#          readinessProbe:
+#            httpGet: { path: /actuator/health, port: 8085 }
+#            initialDelaySeconds: 10
+#            periodSeconds: 5
+#            failureThreshold: 6
+#          resources:
+#            requests:
+#              cpu: 100m
+#              memory: 256Mi
+#            limits:
+#              cpu: 500m
+#              memory: 512Mi
+
+
+# added SERVER_PORT environment variable from ConfigMap
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      containers:
+        - name: backend
+          image: sudojarvis/lotlock-backend:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8085
+          env:
+            # Mongo
+            - name: SPRING_DATA_MONGODB_HOST
+              valueFrom: { configMapKeyRef: { name: backend-config, key: SPRING_DATA_MONGODB_HOST } }
+            - name: SPRING_DATA_MONGODB_PORT
+              valueFrom: { configMapKeyRef: { name: backend-config, key: SPRING_DATA_MONGODB_PORT } }
+            - name: SPRING_DATA_MONGODB_DATABASE
+              valueFrom: { configMapKeyRef: { name: backend-config, key: SPRING_DATA_MONGODB_DATABASE } }
+
+            # MinIO
+            - name: SPRING_MINIO_URL
+              valueFrom: { configMapKeyRef: { name: backend-config, key: SPRING_MINIO_URL } }
+            - name: SPRING_MINIO_BUCKET
+              valueFrom: { configMapKeyRef: { name: backend-config, key: SPRING_MINIO_BUCKET } }
+            - name: SPRING_MINIO_ACCESS_KEY
+              valueFrom: { secretKeyRef: { name: backend-secrets, key: spring.minio.access-key } }
+            - name: SPRING_MINIO_SECRET_KEY
+              valueFrom: { secretKeyRef: { name: backend-secrets, key: spring.minio.secret-key } }
+
+            # JWT Secret
+            - name: BEZKODER_APP_JWT_SECRET
+              valueFrom: { secretKeyRef: { name: backend-secrets, key: bezkoder.app.jwtSecret } }
+
+            # Server Port
+            - name: SERVER_PORT
+              valueFrom: { configMapKeyRef: { name: backend-config, key: SERVER_PORT } }
+
+          livenessProbe:
+            httpGet: { path: /actuator/health, port: 8085 }
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            failureThreshold: 6
+          readinessProbe:
+            httpGet: { path: /actuator/health, port: 8085 }
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            failureThreshold: 6
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
